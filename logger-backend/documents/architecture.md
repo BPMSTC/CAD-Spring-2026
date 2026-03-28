@@ -187,6 +187,10 @@ Since the frontend uses fire-and-forget for POST, these error responses are only
 
 ## How to Run
 
+**Option 1 — One command (recommended):** From the project root, run `.\start-all.ps1`. This starts both the backend and frontend together.
+
+**Option 2 — Manually:**
+
 ```bash
 cd logger-backend
 npm install
@@ -199,8 +203,7 @@ The server starts on **port 3000**. It should be started before the Angular app 
 
 To verify the full error pipeline:
 
-1. Start this backend (`npm start`)
-2. Start the Angular frontend (`npm start` in `imdb-training-app/`)
+1. Start both servers (`.\start-all.ps1` from the project root, or start each manually)
 3. Break the RapidAPI key in `environment.development.ts` (change a character)
 4. Perform a search in the UI
 5. Observe:
