@@ -1,11 +1,22 @@
 {
   "mcpServers": {
-    "imdb": {
+    "imdb-custom": {
       "command": "node",
       "args": ["${workspaceFolder}/mcp-imdb-server/server.js"],
       "env": {
         "RAPIDAPI_KEY": "4a2245ab73msh3603b3dd8459aa4p189107jsn23c4550b9ff9"
       }
+    },
+    "RapidAPI Hub - IMDb": {
+      "command": "npx",
+      "args": [
+        "mcp-remote",
+        "https://mcp.rapidapi.com",
+        "--header",
+        "x-api-host: imdb236.p.rapidapi.com",
+        "--header",
+        "x-api-key: 4a2245ab73msh3603b3dd8459aa4p189107jsn23c4550b9ff9"
+      ]
     }
   }
 }
