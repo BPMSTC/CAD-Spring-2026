@@ -1,0 +1,15 @@
+{
+  "name": "mcp-bridge",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Express REST bridge that connects to the MCP IMDB server via stdio",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "cors": "^2.8.5",
+    "express": "^4.21.0"
+  }
+}

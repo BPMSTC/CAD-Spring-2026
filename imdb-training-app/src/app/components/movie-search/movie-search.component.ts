@@ -1,6 +1,6 @@
 import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { ImdbService } from '../../services/imdb.service';
+import { MovieDataSource } from '../../services/movie-data-source';
 
 @Component({
   selector: 'app-movie-search',
@@ -13,7 +13,7 @@ export class MovieSearchComponent {
   errorMessage: string = '';
   isLoading: boolean = false;
 
-  constructor(private imdbService: ImdbService, private router: Router) {}
+  constructor(private imdbService: MovieDataSource, private router: Router) {}
 
   async onSearch(query: string) {
     if (!query) return;
