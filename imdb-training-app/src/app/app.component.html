@@ -1,0 +1,24 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+  <div class="container">
+    <a class="navbar-brand fw-bold" routerLink="/">
+      <i class="bi bi-film me-2"></i> IMDB Training Explorer
+    </a>
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/search" routerLinkActive="active">Search Movies</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/top-movies" routerLinkActive="active">Top Movies</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/logs" routerLinkActive="active">Error Logs</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <router-outlet></router-outlet>
+</main>

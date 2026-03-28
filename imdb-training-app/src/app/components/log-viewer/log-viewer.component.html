@@ -1,0 +1,189 @@
+<div class="log-dashboard">
+
+  <!-- ── Header ── -->
+  <div class="dash-header">
+    <div>
+      <h2 class="dash-title">
+        <span class="terminal-icon">&#9611;</span>
+        Error Log Console
+      </h2>
+      <p class="dash-subtitle">
+        <span class="connection-dot"
+              [class.online]="backendOnline === true"
+              [class.offline]="backendOnline === false"
+              [class.unknown]="backendOnline === null"></span>
+        <span class="connection-label">
+          @if (backendOnline === true) { Backend connected }
+          @else if (backendOnline === false) { Backend offline }
+          @else { Checking... }
+          @if (lastPollTime) {
+            &nbsp;&middot;&nbsp; Last polled {{ relativeTime(lastPollTime.toISOString()) }}
+          }
+        </span>
+      </p>
+    </div>
+
+    <div class="dash-actions">
+      <button class="btn-dash"
+              [class.active]="autoRefresh"
+              (click)="toggleAutoRefresh()">
+        @if (autoRefresh) { <span class="heartbeat"></span> Live } @else { &#9654; Live }
+      </button>
+      <button class="btn-dash" (click)="loadLogs()" [disabled]="isLoading">
+        &#8635; Refresh
+      </button>
+      <button class="btn-dash" (click)="exportLogs()" [disabled]="allLogs.length === 0">
+        &#11015; Export
+      </button>
+      <button class="btn-dash danger" (click)="clearLogs()" [disabled]="allLogs.length === 0">
+        &#128465; Clear All
+      </button>
+    </div>
+  </div>
+
+  <!-- ── Loading bar ── -->
+  @if (isLoading) {
+    <div class="loading-bar">
+      <div class="loading-bar-fill"></div>
+    </div>
+  }
+
+  <!-- ── Error banner ── -->
+  @if (errorMessage) {
+    <div class="error-banner">
+      <span>&#9888;</span> {{ errorMessage }}
+    </div>
+  }
+
+  <!-- ── Stats cards ── -->
+  @if (allLogs.length > 0) {
+    <div class="stats-row">
+      <div class="stat-card total">
+        <div class="stat-value">{{ totalErrors }}</div>
+        <div class="stat-label">Total Errors</div>
+      </div>
+      <div class="stat-card warn">
+        <div class="stat-value">{{ count4xx }}</div>
+        <div class="stat-label">Client (4xx)</div>
+      </div>
+      <div class="stat-card error">
+        <div class="stat-value">{{ count5xx }}</div>
+        <div class="stat-label">Server (5xx)</div>
+      </div>
+      <div class="stat-card other">
+        <div class="stat-value">{{ countOther }}</div>
+        <div class="stat-label">Other / Unknown</div>
+      </div>
+      <div class="stat-card latest">
+        <div class="stat-value">{{ latestErrorAge }}</div>
+        <div class="stat-label">Most Recent</div>
+      </div>
+    </div>
+  }
+
+  <!-- ── Filter bar ── -->
+  @if (allLogs.length > 0) {
+    <div class="filter-bar">
+      <input class="search-input"
+             type="text"
+             placeholder="&#128269; Search messages, context, or status codes..."
+             [(ngModel)]="searchText"
+             (ngModelChange)="onSearchChange()" />
+
+      <button class="filter-btn" [class.active]="statusFilter === 'all'"
+              (click)="onStatusFilterChange('all')">All</button>
+      <button class="filter-btn" [class.active]="statusFilter === '4xx'"
+              (click)="onStatusFilterChange('4xx')">4xx</button>
+      <button class="filter-btn" [class.active]="statusFilter === '5xx'"
+              (click)="onStatusFilterChange('5xx')">5xx</button>
+      <button class="filter-btn" [class.active]="statusFilter === 'other'"
+              (click)="onStatusFilterChange('other')">Other</button>
+    </div>
+  }
+
+  <!-- ── Empty state ── -->
+  @if (!isLoading && !errorMessage && allLogs.length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">&#128994;</div>
+      <div class="empty-title">All clear &mdash; no errors logged</div>
+      <div class="empty-subtitle">
+        Try breaking your API key in <code>environment.development.ts</code> and performing a search to generate log entries.
+      </div>
+    </div>
+  }
+
+  <!-- ── No filter results ── -->
+  @if (!isLoading && allLogs.length > 0 && filteredLogs.length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">&#128270;</div>
+      <div class="empty-title">No matching entries</div>
+      <div class="empty-subtitle">
+        Try adjusting your search or filter criteria.
+      </div>
+    </div>
+  }
+
+  <!-- ── Log table ── -->
+  @if (!isLoading && filteredLogs.length > 0) {
+    <div class="log-table-wrapper">
+      <div class="log-table-header">
+        <span>Showing {{ filteredLogs.length }} of {{ allLogs.length }} entries</span>
+        <span>Newest first &middot; Click a row to expand</span>
+      </div>
+      <table class="log-table">
+        <thead>
+          <tr>
+            <th style="width: 130px;">When</th>
+            <th style="width: 80px;">Status</th>
+            <th>Message</th>
+            <th style="width: 140px;">Context</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (log of filteredLogs; track $index) {
+            <!-- Main row -->
+            <tr (click)="toggleExpand($index)"
+                [class.expanded]="expandedIndex === $index">
+              <td>
+                <span class="time-relative">{{ relativeTime(log.timestamp) }}</span>
+                <span class="time-absolute">{{ log.timestamp | date:'MMM d, h:mm:ss a' }}</span>
+              </td>
+              <td>
+                <span class="status-badge {{ getStatusClass(log.status) }}">
+                  {{ getStatusIcon(log.status) }} {{ log.status || 'N/A' }}
+                </span>
+              </td>
+              <td>
+                <span class="log-message">{{ log.message }}</span>
+              </td>
+              <td>
+                <span class="log-context">{{ log.context || '—' }}</span>
+              </td>
+            </tr>
+
+            <!-- Expanded detail -->
+            @if (expandedIndex === $index) {
+              <tr class="expanded-panel">
+                <td colspan="4">
+                  <div class="expanded-content">
+                    <button class="copy-row-btn"
+                            [class.copied]="copiedIndex === $index"
+                            (click)="copyToClipboard(log, $index); $event.stopPropagation()">
+                      @if (copiedIndex === $index) {
+                        &#10003; Copied!
+                      } @else {
+                        &#128203; Copy JSON
+                      }
+                    </button>
+                    <div class="json-block">{{ log | json }}</div>
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+</div>

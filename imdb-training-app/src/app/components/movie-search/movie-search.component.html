@@ -1,0 +1,61 @@
+<div class="container py-4">
+  <div class="card shadow-sm border-0 mb-4 p-4 bg-white">
+    <h2>Search Movies</h2>
+    <p class="text-muted">Enter a title or pick a genre to search the IMDB endpoints.</p>
+
+    <div class="row g-3 align-items-center mt-2">
+      <div class="col-md-8">
+        <input #searchInput type="text" class="form-control form-control-lg" placeholder="Enter movie title..." (keyup.enter)="onSearch(searchInput.value)">
+      </div>
+      <div class="col-md-2 d-grid">
+        <button class="btn btn-primary btn-lg" (click)="onSearch(searchInput.value)">Search</button>
+      </div>
+      <div class="col-md-2 d-grid">
+        <select #genreSelect class="form-select form-select-lg" (change)="onGenreSearch(genreSelect.value)">
+          <option value="" selected disabled>Genre</option>
+          <option value="Action">Action</option>
+          <option value="Comedy">Comedy</option>
+          <option value="Drama">Drama</option>
+          <option value="Horror">Horror</option>
+          <option value="Sci-Fi">Sci-Fi</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  @if (isLoading) {
+    <div class="d-flex justify-content-center my-5">
+      <div class="spinner-border text-primary"></div>
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert alert-danger" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (!isLoading && !errorMessage && movies.length > 0) {
+    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4 mt-2">
+      @for (movie of movies; track movie.id) {
+        <div class="col">
+          <div class="card h-100 shadow-sm border-0">
+            <img [src]="movie.primaryImage || 'https://via.placeholder.com/300x450?text=No+Image'" class="card-img-top" alt="Poster" style="object-fit: cover; height: 350px;">
+            <div class="card-body">
+              <h5 class="card-title">{{ movie.primaryTitle || movie.originalTitle || 'Unknown Title' }}</h5>
+              @if (movie.startYear) {
+                <p class="text-muted mb-1"><small>{{ movie.startYear }}</small></p>
+              }
+              @if (movie.averageRating) {
+                <span class="badge bg-warning text-dark">{{ movie.averageRating }} / 10</span>
+              }
+            </div>
+            <div class="card-footer bg-light border-0">
+              <button class="btn btn-outline-primary w-100" (click)="viewDetails(movie)">View Details</button>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>

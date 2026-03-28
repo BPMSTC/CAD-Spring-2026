@@ -1,0 +1,77 @@
+<div class="container py-4">
+  <button class="btn btn-secondary mb-4 shadow-sm" routerLink="/">
+    &larr; Back to Search
+  </button>
+
+  @if (errorMessage) {
+    <div class="alert alert-danger" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (movieDetails) {
+    <div class="card shadow-sm border-0 bg-white">
+      <div class="row g-0">
+        <div class="col-md-4">
+          <img [src]="movieDetails.primaryImage || 'https://via.placeholder.com/400x600?text=No+Image'" class="img-fluid rounded-start h-100" style="object-fit: cover; min-height: 400px;" alt="Movie Poster">
+        </div>
+        <div class="col-md-8">
+          <div class="card-body p-4 p-md-5">
+            <h2 class="card-title fw-bold mb-1">{{ movieDetails.primaryTitle || movieDetails.originalTitle || 'Unknown Title' }}</h2>
+            <p class="text-muted fs-5 mb-4">
+              @if (movieDetails.startYear) {
+                <span>{{ movieDetails.startYear }}</span>
+              }
+              @if (movieDetails.runtimeMinutes) {
+                <span class="ms-2">{{ movieDetails.runtimeMinutes }} min</span>
+              }
+              @if (movieDetails.contentRating) {
+                <span class="badge bg-secondary ms-2">{{ movieDetails.contentRating }}</span>
+              }
+            </p>
+
+            <h5 class="fw-bold">Overview</h5>
+            <p class="card-text fs-5 text-secondary" style="line-height: 1.6;">
+              {{ movieDetails.description || 'Plot details are currently unavailable for this title.' }}
+            </p>
+
+            <ul class="list-group list-group-flush mt-4 border rounded">
+              @if (movieDetails.genres?.length) {
+                <li class="list-group-item p-3 d-flex align-items-center">
+                  <strong class="me-3">Genres:</strong>
+                  <div>
+                    @for (g of movieDetails.genres; track g) {
+                      <span class="badge bg-secondary me-1 p-2">{{ g }}</span>
+                    }
+                  </div>
+                </li>
+              }
+              @if (movieDetails.averageRating) {
+                <li class="list-group-item p-3">
+                  <strong class="me-3">IMDB Rating:</strong>
+                  <span class="badge bg-warning text-dark p-2 fs-6">{{ movieDetails.averageRating }} / 10</span>
+                  @if (movieDetails.numVotes) {
+                    <small class="text-muted ms-2">({{ movieDetails.numVotes | number }} votes)</small>
+                  }
+                </li>
+              }
+            </ul>
+
+            <div class="mt-4">
+              @if (movieDetails.url) {
+                <a [href]="movieDetails.url" target="_blank" class="btn btn-outline-dark me-2">
+                  Open on <span class="fw-bold">IMDb</span> Official Site
+                </a>
+              }
+              @if (movieDetails.trailer) {
+                <a [href]="movieDetails.trailer" target="_blank" class="btn btn-outline-danger">
+                  Watch Trailer
+                </a>
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

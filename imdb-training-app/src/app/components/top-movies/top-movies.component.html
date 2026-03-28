@@ -1,0 +1,48 @@
+<div class="container py-4">
+  <h3>Most Popular Movies</h3>
+  <p class="text-muted">A look at the current most popular listings on IMDB.</p>
+
+  @if (isLoading) {
+    <div class="d-flex justify-content-center my-5">
+      <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+      </div>
+    </div>
+  }
+
+  @if (errorMessage) {
+    <div class="alert alert-danger" role="alert">
+      {{ errorMessage }}
+    </div>
+  }
+
+  @if (!isLoading && !errorMessage) {
+    <div class="row row-cols-1 row-cols-md-3 row-cols-lg-4 g-4 mt-2">
+      @for (movie of movies; track movie.id) {
+        <div class="col">
+          <div class="card h-100 shadow-sm border-0 bg-white">
+            <img [src]="movie.primaryImage || 'https://via.placeholder.com/300x450?text=No+Image'" class="card-img-top" alt="Poster" style="object-fit: cover; height: 350px;">
+            <div class="card-body">
+              <h5 class="card-title">{{ movie.primaryTitle || movie.originalTitle || 'Unknown Title' }}</h5>
+              <p class="card-text text-muted mb-1">
+                @if (movie.startYear) {
+                  <small>{{ movie.startYear }}</small>
+                }
+              </p>
+              @if (movie.averageRating) {
+                <span class="badge bg-warning text-dark">{{ movie.averageRating }} / 10</span>
+              }
+            </div>
+            <div class="card-footer bg-light border-0">
+              <button class="btn btn-outline-primary w-100" (click)="viewDetails(movie)">Details</button>
+            </div>
+          </div>
+        </div>
+      } @empty {
+        <div class="col-12 text-center text-muted py-5">
+          <p>No movies were returned from the endpoint.</p>
+        </div>
+      }
+    </div>
+  }
+</div>

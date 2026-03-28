@@ -1,0 +1,31 @@
+# Node
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Angular build output
+dist/
+tmp/
+out-tsc/
+.angular/
+
+# Log files created at runtime
+logger-backend/logs/
+
+# IDE
+.idea/
+.vscode/
+*.sublime-workspace
+.history/
+
+# Temp build output
+*.out.txt
+out.txt
+out_build*.txt
+
+# System
+.DS_Store
+Thumbs.db
+
+# Environment files with secrets (uncomment if you want to exclude them)
+# imdb-training-app/src/environments/environment.development.ts
