@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IMDB Training App - Architecture Visualization</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        h1 {
+            color: #58a6ff;
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .subtitle {
+            color: #8b949e;
+            font-size: 1.1rem;
+            margin-bottom: 2rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #30363d;
+            padding-bottom: 1rem;
+        }
+
+        .nav-tab {
+            background: #21262d;
+            border: 1px solid #30363d;
+            color: #8b949e;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .nav-tab:hover {
+            background: #30363d;
+            color: #c9d1d9;
+        }
+
+        .nav-tab.active {
+            background: #1f6feb;
+            border-color: #1f6feb;
+            color: #fff;
+        }
+
+        .section {
+            display: none;
+        }
+
+        .section.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .file-tree {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 1.5rem;
+            font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+            font-size: 0.9rem;
+            margin-bottom: 2rem;
+        }
+
+        .tree-item {
+            padding: 0.25rem 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 4px;
+            padding-left: 1rem;
+        }
+
+        .tree-item:hover {
+            background: #21262d;
+        }
+
+        .tree-item.active {
+            background: #1f6feb33;
+            border-left: 3px solid #1f6feb;
+        }
+
+        .folder {
+            color: #bc8cff;
+        }
+
+        .file {
+            color: #7ee787;
+        }
+
+        .file.important {
+            color: #f0883e;
+            font-weight: bold;
+        }
+
+        .indent {
+            padding-left: 1.5rem;
+        }
+
+        .diagram-container {
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 2rem;
+            margin: 2rem 0;
+            overflow-x: auto;
+        }
+
+        .flow-diagram {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .flow-box {
+            background: #21262d;
+            border: 2px solid #30363d;
+            border-radius: 8px;
+            padding: 1rem 2rem;
+            text-align: center;
+            min-width: 250px;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .flow-box:hover {
+            border-color: #58a6ff;
+            transform: scale(1.02);
+        }
+
+        .flow-box.frontend {
+            border-color: #58a6ff;
+            background: #1f6feb15;
+        }
+
+        .flow-box.backend {
+            border-color: #bc8cff;
+            background: #bc8cff15;
+        }
+
+        .flow-box.external {
+            border-color: #f0883e;
+            background: #f0883e15;
+        }
+
+        .flow-arrow {
+            font-size: 1.5rem;
+            color: #8b949e;
+        }
+
+        .flow-label {
+            font-size: 0.75rem;
+            color: #8b949e;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 0.25rem;
+        }
+
+        .flow-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #e6edf3;
+        }
+
+        .flow-desc {
+            font-size: 0.8rem;
+            color: #8b949e;
+            margin-top: 0.25rem;
+        }
+
+        .split-path {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            width: 100%;
+            max-width: 800px;
+        }
+
+        .path-box {
+            border: 2px dashed #30363d;
+            border-radius: 8px;
+            padding: 1rem;
+        }
+
+        .path-box.direct {
+            border-color: #3fb950;
+            background: #3fb95010;
+        }
+
+        .path-box.mcp {
+            border-color: #bc8cff;
+            background: #bc8cff10;
+        }
+
+        .path-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .path-box.direct .path-title {
+            color: #3fb950;
+        }
+
+        .path-box.mcp .path-title {
+            color: #bc8cff;
+        }
+
+        .code-block {
+            background: #0d1117;
+            border: 1px solid #30363d;
+            border-radius: 6px;
+            padding: 1rem;
+            font-family: 'Cascadia Code', 'Fira Code', Consolas, monospace;
+            font-size: 0.85rem;
+            overflow-x: auto;
+            margin: 1rem 0;
+        }
+
+        .code-block .comment {
+            color: #8b949e;
+        }
+
+        .code-block .keyword {
+            color: #ff7b72;
+        }
+
+        .code-block .string {
+            color: #a5d6ff;
+        }
+
+        .code-block .type {
+            color: #ffa657;
+        }
+
+        .code-block .function {
+            color: #d2a8ff;
+        }
+
+        .info-card {
+            background: #21262d;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .info-card h3 {
+            color: #58a6ff;
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+        }
+
+        .info-card p {
+            color: #8b949e;
+            margin-bottom: 0.5rem;
+        }
+
+        .highlight-box {
+            background: #1f6feb20;
+            border-left: 4px solid #1f6feb;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-radius: 0 6px 6px 0;
+        }
+
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 1rem 0;
+        }
+
+        th, td {
+            padding: 0.75rem;
+            text-align: left;
+            border-bottom: 1px solid #30363d;
+        }
+
+        th {
+            color: #58a6ff;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        td {
+            color: #c9d1d9;
+            font-size: 0.9rem;
+        }
+
+        tr:hover {
+            background: #21262d;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge.di {
+            background: #1f6feb30;
+            color: #58a6ff;
+        }
+
+        .badge.mcp {
+            background: #bc8cff30;
+            color: #bc8cff;
+        }
+
+        .badge.api {
+            background: #f0883e30;
+            color: #f0883e;
+        }
+
+        @media (max-width: 768px) {
+            .split-path {
+                grid-template-columns: 1fr;
+            }
+            
+            .nav-tabs {
+                flex-wrap: wrap;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🏗️ Architecture Visualization</h1>
+        <p class="subtitle">Interactive guide to the IMDB Training Application's structure and data flow</p>
+
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('overview')">📋 Overview</button>
+            <button class="nav-tab" onclick="showSection('files')">📁 Key Files</button>
+            <button class="nav-tab" onclick="showSection('flow')">🔄 Data Flow</button>
+            <button class="nav-tab" onclick="showSection('di')">💉 Dependency Injection</button>
+            <button class="nav-tab" onclick="showSection('comparison')">⚖️ Path Comparison</button>
+        </div>
+
+        <!-- Overview Section -->
+        <div id="overview" class="section active">
+            <div class="info-card">
+                <h3>What is this application?</h3>
+                <p>A full-stack training project demonstrating:</p>
+                <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: #8b949e;">
+                    <li><strong>Angular 21</strong> with standalone components</li>
+                    <li><strong>Dependency Injection</strong> and the Strategy Pattern</li>
+                    <li><strong>Two data paths:</strong> Direct API vs MCP (Model Context Protocol)</li>
+                    <li><strong>Error handling</strong> with flat-file logging</li>
+                </ul>
+            </div>
+
+            <div class="diagram-container">
+                <h3 style="color: #58a6ff; margin-bottom: 1rem;">High-Level Architecture</h3>
+                <div class="flow-diagram">
+                    <div class="flow-box frontend">
+                        <div class="flow-label">Frontend</div>
+                        <div class="flow-title">Angular 21 Application</div>
+                        <div class="flow-desc">Port 4200 • Single Page Application</div>
+                    </div>
+                    <div class="flow-arrow">⬇️</div>
+                    <div class="split-path">
+                        <div class="path-box direct">
+                            <div class="path-title">Direct API Path</div>
+                            <div style="font-size: 0.85rem; color: #8b949e;">
+                                ImdbService → RapidAPI IMDB<br>
+                                <small>Simple, fast, direct HTTP calls</small>
+                            </div>
+                        </div>
+                        <div class="path-box mcp">
+                            <div class="path-title">MCP Path</div>
+                            <div style="font-size: 0.85rem; color: #8b949e;">
+                                ImdbMcpService → Bridge → MCP Server → RapidAPI<br>
+                                <small>Protocol demonstration, swappable</small>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="flow-arrow">⬇️</div>
+                    <div class="flow-box external">
+                        <div class="flow-label">External API</div>
+                        <div class="flow-title">RapidAPI IMDB236</div>
+                        <div class="flow-desc">imdb236.p.rapidapi.com</div>
+                    </div>
+                </div>
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #1f6feb;"></div>
+                        <span>Frontend (Angular)</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #bc8cff;"></div>
+                        <span>Local Backend Services</span>
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: #f0883e;"></div>
+                        <span>External API</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>Key Concept:</strong> The same UI works with both data paths. Swap between them by changing one line in <code>app.config.ts</code>. This demonstrates the <strong>Strategy Pattern</strong> via Angular's Dependency Injection system.
+            </div>
+        </div>
+
+        <!-- Key Files Section -->
+        <div id="files" class="section">
+            <div class="file-tree">
+                <div class="tree-item folder" onclick="showFileInfo('root')">📁 imdb-training-app/</div>
+                <div class="indent">
+                    <div class="tree-item folder">📁 src/app/</div>
+                    <div class="indent">
+                        <div class="tree-item folder">📁 services/</div>
+                        <div class="indent">
+                            <div class="tree-item file important" onclick="showFileInfo('movie-data-source')">📄 movie-data-source.ts</div>
+                            <div class="tree-item file important" onclick="showFileInfo('imdb-service')">📄 imdb.service.ts</div>
+                            <div class="tree-item file important" onclick="showFileInfo('imdb-mcp-service')">📄 imdb-mcp.service.ts</div>
+                            <div class="tree-item file" onclick="showFileInfo('logger-service')">📄 logger.service.ts</div>
+                        </div>
+                        <div class="tree-item folder">📁 components/</div>
+                        <div class="indent">
+                            <div class="tree-item file" onclick="showFileInfo('movie-search')">📁 movie-search/</div>
+                            <div class="tree-item file" onclick="showFileInfo('top-movies')">📁 top-movies/</div>
+                            <div class="tree-item file" onclick="showFileInfo('movie-details')">📁 movie-details/</div>
+                            <div class="tree-item file" onclick="showFileInfo('log-viewer')">📁 log-viewer/</div>
+                        </div>
+                        <div class="tree-item file important" onclick="showFileInfo('app-config')">📄 app.config.ts</div>
+                        <div class="tree-item file" onclick="showFileInfo('app-routes')">📄 app.routes.ts</div>
+                    </div>
+                </div>
+                <div class="tree-item folder">📁 mcp-imdb-server/</div>
+                <div class="indent">
+                    <div class="tree-item file" onclick="showFileInfo('mcp-server')">📄 server.js</div>
+                </div>
+                <div class="tree-item folder">📁 mcp-bridge/</div>
+                <div class="indent">
+                    <div class="tree-item file" onclick="showFileInfo('mcp-bridge')">📄 server.js</div>
+                </div>
+                <div class="tree-item folder">📁 logger-backend/</div>
+                <div class="indent">
+                    <div class="tree-item file" onclick="showFileInfo('logger-backend')">📄 server.js</div>
+                </div>
+            </div>
+
+            <div id="file-info-container">
+                <div class="info-card" data-file="movie-data-source">
+                    <h3>movie-data-source.ts <span class="badge di">DI Contract</span></h3>
+                    <p>An <strong>abstract class</strong> that defines what every movie data provider must do. It's the "job description" for data fetching.</p>
+                    <div class="code-block">
+                        <span class="keyword">export abstract class</span> <span class="type">MovieDataSource</span> {<br>
+                        &nbsp;&nbsp;<span class="keyword">abstract</span> <span class="function">searchMovies</span>(query: <span class="type">string</span>): <span class="type">Promise</span>&lt;<span class="type">any</span>[]&gt;;<br>
+                        &nbsp;&nbsp;<span class="keyword">abstract</span> <span class="function">getTopMovies</span>(): <span class="type">Promise</span>&lt;<span class="type">any</span>[]&gt;;<br>
+                        &nbsp;&nbsp;<span class="keyword">abstract</span> <span class="function">searchByGenre</span>(genre: <span class="type">string</span>): <span class="type">Promise</span>&lt;<span class="type">any</span>&gt;;<br>
+                        }
+                    </div>
+                    <p><strong>Why an abstract class?</strong> Angular's DI system can inject abstract classes (they exist at runtime), but not interfaces (they're erased during compilation).</p>
+                </div>
+
+                <div class="info-card" data-file="imdb-service" style="display: none;">
+                    <h3>imdb.service.ts <span class="badge api">Direct API</span></h3>
+                    <p>Implementation of <code>MovieDataSource</code> that calls the RapidAPI IMDB endpoint <strong>directly</strong> from the browser.</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: #8b949e;">
+                        <li>Extends <code>MovieDataSource</code></li>
+                        <li>Makes HTTP calls to <code>https://imdb236.p.rapidapi.com</code></li>
+                        <li>Includes RapidAPI key in request headers</li>
+                        <li>Logs errors to the logger backend</li>
+                    </ul>
+                </div>
+
+                <div class="info-card" data-file="imdb-mcp-service" style="display: none;">
+                    <h3>imdb-mcp.service.ts <span class="badge mcp">MCP Path</span></h3>
+                    <p>Implementation of <code>MovieDataSource</code> that calls the <strong>local MCP bridge</strong> instead of the external API directly.</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: #8b949e;">
+                        <li>Extends <code>MovieDataSource</code></li>
+                        <li>Makes HTTP calls to <code>http://localhost:3001/api/mcp</code></li>
+                        <li>The bridge forwards to the MCP server, which then calls RapidAPI</li>
+                        <li>Demonstrates the Strategy Pattern</li>
+                    </ul>
+                </div>
+
+                <div class="info-card" data-file="app-config" style="display: none;">
+                    <h3>app.config.ts <span class="badge di">DI Registry</span></h3>
+                    <p>The "wiring panel" of the application. This is where you choose which data source implementation to use.</p>
+                    <div class="code-block">
+                        { <span class="keyword">provide</span>: <span class="type">MovieDataSource</span>, <span class="function">useClass</span>: <span class="type">ImdbService</span> },&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Direct API</span><br>
+                        <span class="comment">// { provide: MovieDataSource, useClass: ImdbMcpService },</span>&nbsp;&nbsp;<span class="comment">// MCP path</span>
+                    </div>
+                    <p><strong>How it works:</strong> When a component asks for <code>MovieDataSource</code>, Angular looks here and provides an instance of whichever class is specified.</p>
+                </div>
+
+                <div class="info-card" data-file="movie-search" style="display: none;">
+                    <h3>movie-search/ Component</h3>
+                    <p>The search page where users enter movie titles or select genres. Demonstrates:</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: #8b949e;">
+                        <li>Injecting <code>MovieDataSource</code> (not knowing which implementation)</li>
+                        <li>Calling <code>searchMovies()</code> and <code>searchByGenre()</code></li>
+                        <li>Error handling with user-friendly messages</li>
+                        <li>Navigation to movie details with state</li>
+                    </ul>
+                </div>
+
+                <div class="info-card" data-file="mcp-server" style="display: none;">
+                    <h3>mcp-imdb-server/server.js <span class="badge mcp">MCP Server</span></h3>
+                    <p>A Model Context Protocol server that exposes IMDB API functionality as "tools." Uses stdio (standard input/output) transport.</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: #8b949e;">
+                        <li>Tool: <code>search_movies</code> - Search by title</li>
+                        <li>Tool: <code>get_top_movies</code> - Get popular movies</li>
+                        <li>Tool: <code>search_by_genre</code> - Search by genre</li>
+                        <li>Registered in <code>.cursor/mcp.json</code> for Cursor AI integration</li>
+                    </ul>
+                </div>
+
+                <div class="info-card" data-file="mcp-bridge" style="display: none;">
+                    <h3>mcp-bridge/server.js <span class="badge mcp">Bridge</span></h3>
+                    <p>Express server that connects Angular (HTTP) to the MCP server (stdio). Runs on port 3001.</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: #8b949e;">
+                        <li>Spawns the MCP server as a child process</li>
+                        <li>Exposes REST endpoints: <code>/api/mcp/search</code>, <code>/top-movies</code>, <code>/search-genre</code></li>
+                        <li>Translates between HTTP and MCP protocol</li>
+                    </ul>
+                </div>
+
+                <div class="info-card" data-file="logger-backend" style="display: none;">
+                    <h3>logger-backend/server.js</h3>
+                    <p>Simple Express server for error log persistence. Runs on port 3000.</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem; color: #8b949e;">
+                        <li><code>POST /api/logs</code> - Write error entry</li>
+                        <li><code>GET /api/logs</code> - Read all entries</li>
+                        <li><code>DELETE /api/logs</code> - Clear log file</li>
+                        <li>Stores in flat file: <code>logs/error.log</code></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Flow Section -->
+        <div id="flow" class="section">
+            <div class="diagram-container">
+                <h3 style="color: #58a6ff; margin-bottom: 1rem;">Direct API Path (Default)</h3>
+                <div class="flow-diagram">
+                    <div class="flow-box frontend">
+                        <div class="flow-label">Angular Component</div>
+                        <div class="flow-title">MovieSearchComponent</div>
+                        <div class="flow-desc">this.imdbService.searchMovies('batman')</div>
+                    </div>
+                    <div class="flow-arrow">⬇️ HTTP GET</div>
+                    <div class="flow-box frontend">
+                        <div class="flow-label">Angular Service</div>
+                        <div class="flow-title">ImdbService</div>
+                        <div class="flow-desc">Adds RapidAPI headers, calls fetch</div>
+                    </div>
+                    <div class="flow-arrow">⬇️ HTTPS</div>
+                    <div class="flow-box external">
+                        <div class="flow-label">External API</div>
+                        <div class="flow-title">RapidAPI IMDB236</div>
+                        <div class="flow-desc">Returns JSON movie data</div>
+                    </div>
+                    <div class="flow-arrow">⬆️ Response</div>
+                    <div class="flow-box frontend">
+                        <div class="flow-label">Component</div>
+                        <div class="flow-title">Renders movie cards</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="diagram-container">
+                <h3 style="color: #bc8cff; margin-bottom: 1rem;">MCP Path (Swappable)</h3>
+                <div class="flow-diagram">
+                    <div class="flow-box frontend">
+                        <div class="flow-label">Angular Component</div>
+                        <div class="flow-title">MovieSearchComponent</div>
+                        <div class="flow-desc">this.imdbService.searchMovies('batman')</div>
+                    </div>
+                    <div class="flow-arrow">⬇️ HTTP GET</div>
+                    <div class="flow-box backend">
+                        <div class="flow-label">Angular Service</div>
+                        <div class="flow-title">ImdbMcpService</div>
+                        <div class="flow-desc">Calls local bridge</div>
+                    </div>
+                    <div class="flow-arrow">⬇️ HTTP GET</div>
+                    <div class="flow-box backend">
+                        <div class="flow-label">Express Bridge</div>
+                        <div class="flow-title">MCP Bridge :3001</div>
+                        <div class="flow-desc">Translates HTTP to MCP call</div>
+                    </div>
+                    <div class="flow-arrow">⬇️ stdio</div>
+                    <div class="flow-box backend">
+                        <div class="flow-label">MCP Server</div>
+                        <div class="flow-title">mcp-imdb-server</div>
+                        <div class="flow-desc">Executes tool, calls RapidAPI</div>
+                    </div>
+                    <div class="flow-arrow">⬇️ HTTPS</div>
+                    <div class="flow-box external">
+                        <div class="flow-label">External API</div>
+                        <div class="flow-title">RapidAPI IMDB236</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>Notice:</strong> The Component code is identical in both paths! It only knows about <code>MovieDataSource</code>, not which implementation. This is the power of Dependency Injection.
+            </div>
+        </div>
+
+        <!-- Dependency Injection Section -->
+        <div id="di" class="section">
+            <div class="info-card">
+                <h3>What is Dependency Injection?</h3>
+                <p>Instead of a component creating its own dependencies ("new-ing up" a service), it <strong>asks</strong> for them in its constructor. Angular's DI system provides the right instance.</p>
+            </div>
+
+            <div class="diagram-container">
+                <h3 style="color: #58a6ff; margin-bottom: 1rem;">DI in Action</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Step</th>
+                            <th>What Happens</th>
+                            <th>Where</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1. Register</td>
+                            <td>Tell Angular: "When someone needs MovieDataSource, give them ImdbService"</td>
+                            <td><code>app.config.ts</code></td>
+                        </tr>
+                        <tr>
+                            <td>2. Request</td>
+                            <td>Component constructor: "I need a MovieDataSource please"</td>
+                            <td><code>movie-search.component.ts</code></td>
+                        </tr>
+                        <tr>
+                            <td>3. Provide</td>
+                            <td>Angular creates (or reuses) an instance and injects it</td>
+                            <td>Angular DI Container</td>
+                        </tr>
+                        <tr>
+                            <td>4. Use</td>
+                            <td>Component calls methods on the injected service</td>
+                            <td><code>this.imdbService.searchMovies()</code></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="split-path">
+                <div class="path-box">
+                    <div class="path-title" style="color: #ff7b72;">❌ Without DI (Hard-coded)</div>
+                    <div class="code-block" style="margin-top: 0.5rem;">
+                        <span class="keyword">export class</span> <span class="type">MovieSearchComponent</span> {<br>
+                        &nbsp;&nbsp;<span class="comment">// Hard-coded dependency!</span><br>
+                        &nbsp;&nbsp;<span class="keyword">private</span> imdbService = <span class="keyword">new</span> <span class="type">ImdbService</span>();<br><br>
+                        &nbsp;&nbsp;<span class="comment">// Problem: Can't switch to ImdbMcpService</span><br>
+                        &nbsp;&nbsp;<span class="comment">// Problem: Hard to test (can't pass fake service)</span><br>
+                        &nbsp;&nbsp;<span class="comment">// Problem: Tight coupling</span><br>
+                        }
+                    </div>
+                </div>
+                <div class="path-box">
+                    <div class="path-title" style="color: #3fb950;">✅ With DI (Injected)</div>
+                    <div class="code-block" style="margin-top: 0.5rem;">
+                        <span class="keyword">export class</span> <span class="type">MovieSearchComponent</span> {<br>
+                        &nbsp;&nbsp;<span class="comment">// Injected dependency!</span><br>
+                        &nbsp;&nbsp;<span class="keyword">constructor</span>(<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">private</span> imdbService: <span class="type">MovieDataSource</span><br>
+                        &nbsp;&nbsp;) {}<br><br>
+                        &nbsp;&nbsp;<span class="comment">// ✅ Swappable via app.config.ts</span><br>
+                        &nbsp;&nbsp;<span class="comment">// ✅ Easy to test (pass fake)</span><br>
+                        &nbsp;&nbsp;<span class="comment">// ✅ Loose coupling</span><br>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>Abstract Class as DI Token:</strong> We use <code>MovieDataSource</code> (an abstract class) as the injection token because interfaces disappear at runtime in TypeScript. Abstract classes remain as real JavaScript objects that Angular can reference in its DI registry.
+            </div>
+        </div>
+
+        <!-- Comparison Section -->
+        <div id="comparison" class="section">
+            <div class="info-card">
+                <h3>Direct API vs MCP: When to Use Which?</h3>
+                <p>Both paths fetch the same data. The choice depends on what you want to demonstrate or learn.</p>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Aspect</th>
+                        <th style="color: #3fb950;">Direct API (ImdbService)</th>
+                        <th style="color: #bc8cff;">MCP Path (ImdbMcpService)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Architecture</strong></td>
+                        <td>Simple: Browser → API</td>
+                        <td>Layered: Browser → Bridge → MCP → API</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Servers Required</strong></td>
+                        <td>Just logger-backend</td>
+                        <td>logger-backend + mcp-bridge</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Learning Focus</strong></td>
+                        <td>Basic HTTP, API consumption</td>
+                        <td>Protocol integration, DI patterns</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Best For</strong></td>
+                        <td>Beginners, simple demos</td>
+                        <td>Advanced architecture, MCP exploration</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Swap Effort</strong></td>
+                        <td colspan="2" style="text-align: center;">One line in <code>app.config.ts</code>!</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="diagram-container">
+                <h3 style="color: #58a6ff; margin-bottom: 1rem;">One-Line Swap</h3>
+                <div class="code-block">
+                    <span class="comment">// app.config.ts</span><br><br>
+                    <span class="keyword">export const</span> appConfig: <span class="type">ApplicationConfig</span> = {<br>
+                    &nbsp;&nbsp;<span class="function">providers</span>: [<br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Toggle between these two lines:</span><br><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Option 1: Direct API (simpler)</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;{ <span class="keyword">provide</span>: <span class="type">MovieDataSource</span>, <span class="function">useClass</span>: <span class="type">ImdbService</span> },<br><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// Option 2: MCP path (protocol demo)</span><br>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<span class="comment">// { provide: MovieDataSource, useClass: ImdbMcpService },</span><br>
+                    &nbsp;&nbsp;]<br>
+                    };
+                </div>
+            </div>
+
+            <div class="highlight-box">
+                <strong>Teaching Tip:</strong> Have students start with Direct API to understand the basics, then switch to MCP to see how the same UI works through a completely different architecture. This demonstrates the power of abstractions and loose coupling.
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            // Show selected section
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Update tabs
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function showFileInfo(fileId) {
+            // Hide all file info cards
+            document.querySelectorAll('#file-info-container .info-card').forEach(c => {
+                c.style.display = 'none';
+            });
+            
+            // Show selected file info
+            const selected = document.querySelector(`[data-file="${fileId}"]`);
+            if (selected) {
+                selected.style.display = 'block';
+            }
+            
+            // Update tree item highlighting
+            document.querySelectorAll('.tree-item').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        // Show first file info by default
+        document.addEventListener('DOMContentLoaded', () => {
+            const firstCard = document.querySelector('#file-info-container .info-card');
+            if (firstCard) {
+                firstCard.style.display = 'block';
+            }
+        });
+    </script>
+</body>
+</html>
